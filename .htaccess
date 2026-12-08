@@ -1,0 +1,22 @@
+# Apache (Laragon): semua permintaan non-file diarahkan ke front controller index.php
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Kode aplikasi dan data internal tidak boleh dibuka lewat URL
+    RewriteRule ^(app|config|database|tools)(/|$) - [F,L]
+    RewriteRule ^db\.php$ - [F,L]
+
+    # File statis yang ada (assets/css, assets/js, dst.) dilayani apa adanya
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Selain itu -> router PHP
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<FilesMatch "^(db\.php|README\.md|\.gitattributes)$">
+    Require all denied
+</FilesMatch>
